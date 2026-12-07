@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconClipboardCheck, IconCircleCheck, IconAlertTriangle } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,9 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/meldung-bearbeiten', label: { de: 'Meldung bearbeiten', en: 'Process report' }, icon: IconClipboardCheck, description: 'Eine neue Meldung prüfen, einem Bauhof-Team zuordnen, den Status setzen und eine interne Notiz schreiben.' },
+  { path: '/intents/meldung-abschliessen', label: { de: 'Meldung abschließen', en: 'Close report' }, icon: IconCircleCheck, description: 'Eine beauftragte Meldung als erledigt oder abgelehnt abschließen, mit Erledigungsdatum und Notiz.' },
+  { path: '/intents/meldung-abgeben', label: { de: 'Schaden melden', en: 'Report damage' }, icon: IconAlertTriangle, description: 'Bürgerinnen und Bürger melden ohne Anmeldung einen Schaden.' },
   // </custom:intents>
 ];
 
@@ -52,7 +56,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

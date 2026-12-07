@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "meldung-abgeben",
+      "component": "designed/MeldungAbgeben",
+      "title": "Schaden melden",
+      "endpoints": [
+        {
+          "entity": "maengelmeldungen",
+          "op": "create",
+          "fields": [
+            "kategorie",
+            "ort",
+            "ortsbeschreibung",
+            "beschreibung",
+            "foto_1",
+            "foto_2",
+            "foto_3",
+            "vorname",
+            "nachname",
+            "email",
+            "einwilligung_email"
+          ],
+          "preset_fields": {
+            "status": "neu"
+          },
+          "typed": [
+            "kategorie",
+            "ort",
+            "ortsbeschreibung",
+            "beschreibung",
+            "foto_1",
+            "foto_2",
+            "foto_3",
+            "vorname",
+            "nachname",
+            "email",
+            "einwilligung_email"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "meldungen-karte",
+      "component": "designed/MeldungenKarte",
+      "title": "Karte aller Meldungen",
+      "endpoints": [
+        {
+          "entity": "maengelmeldungen",
+          "op": "list",
+          "fields": [
+            "vorgangsnummer",
+            "kategorie",
+            "ort",
+            "ortsbeschreibung",
+            "beschreibung",
+            "foto_1",
+            "foto_2",
+            "foto_3",
+            "meldedatum",
+            "status"
+          ],
+          "scope": "r.v_status != 'erledigt' or r.v_erledigt_am >= today() - days(30)",
+          "scope_description": "Status ist nicht „Erledigt“ oder Erledigt am ab heute - 30 Tage"
+        }
+      ]
+    }
+  ]
+}
