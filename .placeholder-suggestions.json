@@ -1,0 +1,21 @@
+{
+  "BauhofTeamsDialog.tsx": {
+    "teamname": "z. B. Team Straßenunterhalt",
+    "ansprechperson_vorname": "z. B. Thomas",
+    "ansprechperson_nachname": "z. B. Müller",
+    "email": "z. B. team@bauhof.de"
+  },
+  "MaengelmeldungenDialog.tsx": {
+    "kategorie": "z. B. Schlagloch, Wilder Müll",
+    "ortsbeschreibung": "z. B. Hauptstraße 12, Spielplatz",
+    "beschreibung": "Was ist das Problem?",
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Müller",
+    "email": "z. B. anna@beispiel.de",
+    "vorgangsnummer": "z. B. MM-2026-001",
+    "meldedatum": "Wann wurde es gemeldet?",
+    "bauhof_team": "Welches Team ist zuständig?",
+    "erledigt_am": "Wann wurde es erledigt?",
+    "interne_notiz": "Notizen nur für das Team"
+  }
+}

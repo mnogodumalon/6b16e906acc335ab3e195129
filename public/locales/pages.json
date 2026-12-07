@@ -1,0 +1,33 @@
+{
+  "pages": {
+    "en": {
+      " · seit {0} Tagen": " · for {0} days",
+      "Ablauf geöffnet — bitte dort bestätigen": "Workflow opened — please confirm there",
+      "Abschließen": "Complete",
+      "Alles bearbeitet — keine Meldung wartet auf Prüfung.": "All processed — no report is waiting for review.",
+      "Beauftragen": "Assign",
+      "Dieser Statuswechsel ist nicht möglich.": "This status change is not possible.",
+      "Gefahr für Leib und Leben: {0} — bitte sofort prüfen.": "Danger to life and limb: {0} — please review immediately.",
+      "Heute gemeldet": "Reported today",
+      "Im Ablauf bestätigen": "Confirm in workflow",
+      "Jede offene Meldung hat ein Team.": "Every open report has a team.",
+      "Kategorie": "Category",
+      "Meldung": "Report",
+      "Meldungen je Kategorie": "Reports by category",
+      "Nichts wartet — alle Meldungen sind in Arbeit oder erledigt.": "Nothing waiting — all reports are in progress or completed.",
+      "Noch keine Meldungen — sobald jemand einen Schaden meldet, erscheint er hier.": "No reports yet — as soon as someone reports damage, it will appear here.",
+      "Ohne Bauhof-Team": "No public works team",
+      "Prüfen": "Review",
+      "Schaden melden": "Report damage",
+      "Team anlegen": "Create team",
+      "Team zuordnen": "Assign team",
+      "Wartet am längsten": "Waiting the longest",
+      "Weiter im Ablauf": "Continue in workflow",
+      "Zu bearbeiten: {0}.": "To process: {0}.",
+      "ohne Team": "no team",
+      "{0} Meldungen mit Gefahr für Leib und Leben warten — bitte sofort prüfen.": "{0} reports with danger to life and limb waiting — please review immediately.",
+      "Öffnen": "Open"
+    }
+  },
+  "v": 1
+}

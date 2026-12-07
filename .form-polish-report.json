@@ -1,0 +1,18 @@
+{
+  "entities": {
+    "Bauhof-Teams": {
+      "placeholders_set": 4,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten eines Teams ohne numerische Felder, daher keine Formeln oder Standardwerte."
+    },
+    "Mängelmeldungen": {
+      "placeholders_set": 11,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es keine numerischen Felder oder Datumspaare für Berechnungen gibt."
+    }
+  }
+}

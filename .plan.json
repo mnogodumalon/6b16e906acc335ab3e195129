@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Ein Mängelmelder für die Gemeinde: Bürgerinnen und Bürger melden ohne Anmeldung Schäden im öffentlichen Raum mit Ort (Karte antippen, Handy darf den Standort vorschlagen), Kategorie, Beschreibung und optional bis zu drei Fotos. Name und E-Mail sind freiwillig; wer eine E-Mail angibt, muss der Speicherung zustimmen. Bei „Gefahr für Leib und Leben“ steht oben deutlich der Hinweis, sofort die 112 anzurufen. Nach dem Absenden bekommt man eine Vorgangsnummer und kann damit den Status abfragen. Öffentlich gibt es eine Karte aller Meldungen ohne Namen, E-Mail und interne Notizen; erledigte Meldungen älter als 30 Tage verschwinden. Die drei Mitarbeitenden im Rathaus setzen den Status (neu, in Prüfung, beauftragt, erledigt, abgelehnt), ordnen ein Bauhof-Team zu und schreiben interne Notizen. Ein Schutz gegen automatisierte Einträge ist vorgesehen, und der Andrang bei Aktionstagen mit 25 Handys muss klappen.",
+    "outside_users": [
+      {
+        "who": "Bürgerinnen und Bürger",
+        "does": "melden Schäden mit Ort, Kategorie, Beschreibung und Fotos, sehen die öffentliche Karte und fragen den Status ihrer Meldung per Vorgangsnummer ab"
+      }
+    ],
+    "roles": [
+      "Sachbearbeitung im Rathaus (drei Personen)",
+      "Bauhof-Teams"
+    ],
+    "main_tasks": [
+      "Neue Meldungen prüfen und Status setzen",
+      "Meldung einem Bauhof-Team zuordnen",
+      "Interne Notiz zur Meldung schreiben",
+      "Erledigte Meldungen abschließen",
+      "Bauhof-Teams pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Sachbearbeitung im Rathaus (drei Personen)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "maengelmeldungen",
+          "bauhof_teams"
+        ]
+      },
+      {
+        "persona": "Bauhof-Teams",
+        "role": "standard",
+        "apps": [
+          "maengelmeldungen",
+          "bauhof_teams"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "meldung-bearbeiten",
+      "label": {
+        "de": "Meldung bearbeiten",
+        "en": "Process report"
+      },
+      "description": "Eine neue Meldung prüfen, einem Bauhof-Team zuordnen, den Status setzen und eine interne Notiz schreiben.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "maengelmeldungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "bauhof_team": "picked",
+            "status": "user",
+            "interne_notiz": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `meldung-bearbeiten` — Meldung bearbeiten\nEine neue Meldung prüfen, einem Bauhof-Team zuordnen, den Status setzen und eine interne Notiz schreiben.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMeldungBearbeitenFlow } from '@/lib/journey/flows/MeldungBearbeiten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: bauhof_team), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `maengelmeldungen`: `{...flow.picks.maengelmeldungen.select} {...flow.pick('maengelmeldungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Meldung aus der Liste wählen\n2. Zuständiges Bauhof-Team auswählen\n3. Status setzen\n4. Interne Notiz schreiben\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `maengelmeldungen`:\n    - `bauhof_team`: from the record the user picks in this flow\n    - `status`: the user enters it (bind it through the layer: form.field/…)\n    - `interne_notiz`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `maengelmeldungen` columns vorgangsnummer, kategorie, ortsbeschreibung, beschreibung, meldedatum, status\n- `bauhof_teams` columns teamname, ansprechperson_nachname, telefon\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „In Prüfung nehmen“ sets status=in_pruefung; „Beauftragen“ sets status=beauftragt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bearbeitung zurücknehmen“ sets status=neu\n- shows: `maengelmeldungen.vorgangsnummer`, `maengelmeldungen.status`, `maengelmeldungen.bauhof_team`\n- next flows to offer: `meldung-abschliessen`\n\n## Never write these — another flow or a tool owns them\n- `maengelmeldungen.erledigt_am` (owner: intent `meldung-abschliessen`)\n- `maengelmeldungen.kategorie` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.ort` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.ortsbeschreibung` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.beschreibung` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_1` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_2` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_3` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.vorname` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.nachname` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.email` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.einwilligung_email` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.vorgangsnummer` (owner: tool `vorgangsnummer-vergeben`)\n- `maengelmeldungen.meldedatum` (owner: tool `vorgangsnummer-vergeben`)\n"
+    },
+    {
+      "slug": "meldung-abschliessen",
+      "label": {
+        "de": "Meldung abschließen",
+        "en": "Close report"
+      },
+      "description": "Eine beauftragte Meldung als erledigt oder abgelehnt abschließen, mit Erledigungsdatum und Notiz.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "maengelmeldungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "user",
+            "erledigt_am": "derived:today",
+            "interne_notiz": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `meldung-abschliessen` — Meldung abschließen\nEine beauftragte Meldung als erledigt oder abgelehnt abschließen, mit Erledigungsdatum und Notiz.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMeldungAbschliessenFlow } from '@/lib/journey/flows/MeldungAbschliessen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `maengelmeldungen`: `{...flow.picks.maengelmeldungen.select} {...flow.pick('maengelmeldungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Beauftragte oder in Prüfung befindliche Meldung wählen\n2. Status erledigt oder abgelehnt setzen\n3. Erledigt-am-Datum eintragen\n4. Interne Notiz ergänzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `maengelmeldungen`:\n    - `status`: the user enters it (bind it through the layer: form.field/…)\n    - `erledigt_am`: derived: today() — set it in the plan step, never ask\n    - `interne_notiz`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `maengelmeldungen` columns vorgangsnummer, kategorie, beschreibung, status, bauhof_team\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Als erledigt abschließen“ sets status=erledigt; „Ablehnen“ sets status=abgelehnt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Abschluss zurücknehmen“ sets status=in_pruefung\n- shows: `maengelmeldungen.vorgangsnummer`, `maengelmeldungen.status`, `maengelmeldungen.erledigt_am`\n- next flows to offer: `meldung-bearbeiten`\n\n## Never write these — another flow or a tool owns them\n- `maengelmeldungen.bauhof_team` (owner: intent `meldung-bearbeiten`)\n- `maengelmeldungen.kategorie` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.ort` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.ortsbeschreibung` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.beschreibung` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_1` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_2` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.foto_3` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.vorname` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.nachname` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.email` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.einwilligung_email` (owner: intent `meldung-abgeben`)\n- `maengelmeldungen.vorgangsnummer` (owner: tool `vorgangsnummer-vergeben`)\n- `maengelmeldungen.meldedatum` (owner: tool `vorgangsnummer-vergeben`)\n"
+    },
+    {
+      "slug": "meldung-abgeben",
+      "label": {
+        "de": "Schaden melden",
+        "en": "Report damage"
+      },
+      "description": "Bürgerinnen und Bürger melden ohne Anmeldung einen Schaden. Bei der Kategorie Gefahr für Leib und Leben erscheint ganz oben ein deutlicher Hinweis, sofort die 112 anzurufen; die Meldung kann trotzdem abgeschickt werden.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "maengelmeldungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "kategorie": "user",
+            "ort": "user",
+            "ortsbeschreibung": "user",
+            "beschreibung": "user",
+            "foto_1": "user",
+            "foto_2": "user",
+            "foto_3": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "einwilligung_email": "user",
+            "status": "fixed:neu"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `meldung-abgeben` — Schaden melden\nBürgerinnen und Bürger melden ohne Anmeldung einen Schaden. Bei der Kategorie Gefahr für Leib und Leben erscheint ganz oben ein deutlicher Hinweis, sofort die 112 anzurufen; die Meldung kann trotzdem abgeschickt werden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMeldungAbgebenFlow } from '@/lib/journey/flows/MeldungAbgeben';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kategorie wählen (bei Gefahr für Leib und Leben: 112-Hinweis oben)\n2. Ort auf der Karte antippen\n3. Beschreibung eingeben\n4. Optional bis zu drei Fotos hinzufügen\n5. Optional Name und E-Mail angeben, bei E-Mail Einwilligung ankreuzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `maengelmeldungen`:\n    - `kategorie`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `ortsbeschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `foto_1`: the user enters it (bind it through the layer: form.field/…)\n    - `foto_2`: the user enters it (bind it through the layer: form.field/…)\n    - `foto_3`: the user enters it (bind it through the layer: form.field/…)\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `einwilligung_email`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `neu` — set it in the plan step's values, never ask\n\n## Success page\n- shows: `maengelmeldungen.vorgangsnummer`\n\n## Never write these — another flow or a tool owns them\n- `maengelmeldungen.bauhof_team` (owner: intent `meldung-bearbeiten`)\n- `maengelmeldungen.interne_notiz` (owner: intent `meldung-bearbeiten`)\n- `maengelmeldungen.erledigt_am` (owner: intent `meldung-abschliessen`)\n- `maengelmeldungen.vorgangsnummer` (owner: tool `vorgangsnummer-vergeben`)\n- `maengelmeldungen.meldedatum` (owner: tool `vorgangsnummer-vergeben`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "meldung-abgeben",
+      "purpose": "Bürgerinnen und Bürger melden ohne Anmeldung einen Schaden: Ort auf der Karte antippen (das Handy darf den Standort vorschlagen), Kategorie, kurze Beschreibung und optional bis zu drei Fotos. Name und E-Mail sind freiwillig; die Einwilligungs-Checkbox erscheint nur, wenn eine E-Mail eingetragen ist. Wählt jemand die Kategorie „Gefahr für Leib und Leben“, steht ganz oben deutlich der Hinweis, sofort die 112 anzurufen; die Meldung lässt sich trotzdem absenden. Der Status „Neu“ wird fest gesetzt. Vorgangsnummer und Meldedatum vergibt ein Werkzeug nach dem Absenden, die Seite zeigt danach die Vorgangsnummer an.",
+      "designed": true,
+      "publish": true,
+      "lists": [],
+      "creates": [
+        {
+          "entity": "maengelmeldungen",
+          "fields": {
+            "kategorie": "user",
+            "ort": "user",
+            "ortsbeschreibung": "user",
+            "beschreibung": "user",
+            "foto_1": "user",
+            "foto_2": "user",
+            "foto_3": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "einwilligung_email": "user"
+          },
+          "fixed": {
+            "status": "neu"
+          },
+          "multiple": false,
+          "show_when": [
+            {
+              "field": "einwilligung_email",
+              "when": "email",
+              "values": [],
+              "op": "filled",
+              "unheld": ""
+            }
+          ],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "maengelmeldungen",
+        "fields": [
+          {
+            "key": "kategorie",
+            "required": true
+          },
+          {
+            "key": "ort",
+            "required": true
+          },
+          {
+            "key": "ortsbeschreibung",
+            "required": false
+          },
+          {
+            "key": "beschreibung",
+            "required": true
+          },
+          {
+            "key": "foto_1",
+            "required": false
+          },
+          {
+            "key": "foto_2",
+            "required": false
+          },
+          {
+            "key": "foto_3",
+            "required": false
+          },
+          {
+            "key": "vorname",
+            "required": false
+          },
+          {
+            "key": "nachname",
+            "required": false
+          },
+          {
+            "key": "email",
+            "required": false
+          },
+          {
+            "key": "einwilligung_email",
+            "required": false,
+            "when": {
+              "field": "email",
+              "values": [],
+              "op": "filled"
+            }
+          }
+        ],
+        "linkRef": null,
+        "shownRef": null,
+        "subject": null,
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {},
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": []
+      },
+      "brief": "# Public page `meldung-abgeben`\nBürgerinnen und Bürger melden ohne Anmeldung einen Schaden: Ort auf der Karte antippen (das Handy darf den Standort vorschlagen), Kategorie, kurze Beschreibung und optional bis zu drei Fotos. Name und E-Mail sind freiwillig; die Einwilligungs-Checkbox erscheint nur, wenn eine E-Mail eingetragen ist. Wählt jemand die Kategorie „Gefahr für Leib und Leben“, steht ganz oben deutlich der Hinweis, sofort die 112 anzurufen; die Meldung lässt sich trotzdem absenden. Der Status „Neu“ wird fest gesetzt. Vorgangsnummer und Meldedatum vergibt ein Werkzeug nach dem Absenden, die Seite zeigt danach die Vorgangsnummer an.\n\n## Creates (declare exactly these in the surface)\n- `maengelmeldungen`: visitor fields `kategorie`, `ort`, `ortsbeschreibung`, `beschreibung`, `foto_1`, `foto_2`, `foto_3`, `vorname`, `nachname`, `email`, `einwilligung_email`; preset_fields {\"status\": \"neu\"}\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    },
+    {
+      "slug": "meldungen-karte",
+      "purpose": "Öffentliche Karte und Liste aller Meldungen mit Kategorie, Beschreibung, Foto, Datum, Status und Vorgangsnummer, damit niemand dasselbe Schaden mehrfach meldet und Melder den Status ihrer Meldung über die Vorgangsnummer nachsehen können. Erledigte Meldungen, die älter als 30 Tage sind, erscheinen nicht mehr. Namen, E-Mail-Adressen und interne Notizen werden nie gezeigt.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "maengelmeldungen",
+          "columns": [
+            "vorgangsnummer",
+            "kategorie",
+            "ort",
+            "ortsbeschreibung",
+            "beschreibung",
+            "foto_1",
+            "foto_2",
+            "foto_3",
+            "meldedatum",
+            "status"
+          ],
+          "filter": {
+            "mode": "any",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "ne",
+                "value": "erledigt"
+              },
+              {
+                "field": "erledigt_am",
+                "op": "gte",
+                "value": {
+                  "rel": "today",
+                  "days": -30
+                }
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `meldungen-karte`\nÖffentliche Karte und Liste aller Meldungen mit Kategorie, Beschreibung, Foto, Datum, Status und Vorgangsnummer, damit niemand dasselbe Schaden mehrfach meldet und Melder den Status ihrer Meldung über die Vorgangsnummer nachsehen können. Erledigte Meldungen, die älter als 30 Tage sind, erscheinen nicht mehr. Namen, E-Mail-Adressen und interne Notizen werden nie gezeigt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMeldungenKartePage } from '@/lib/journey/pages/MeldungenKarte';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useMeldungenKartePage();` — `page.state`: loading · unavailable · missing-link · open · sent\n- shows `maengelmeldungen` (`page.lists.maengelmeldungen.records`, columns `vorgangsnummer`, `kategorie`, `ort`, `ortsbeschreibung`, `beschreibung`, `foto_1`, `foto_2`, `foto_3`, `meldedatum`, `status`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "vorgangsnummer-vergeben",
+      "purpose": "Vergibt bei jeder neuen Meldung die nächste laufende Vorgangsnummer (höchste bisher vergebene Nummer plus 1, über alle Meldungen) und setzt das Meldedatum aus der Serveruhr."
+    },
+    {
+      "id": "email-ohne-einwilligung-leeren",
+      "purpose": "Leert bei einer neuen Meldung die E-Mail-Adresse, wenn die Einwilligung zur Speicherung nicht angekreuzt ist."
+    },
+    {
+      "id": "neue-meldungen-zusammenfassung",
+      "purpose": "Schickt eine Sammel-Mail an das Rathaus-Konto mit Anzahl und Kategorien der Meldungen im Status neu; eine Mail pro Lauf, nichts wird geschrieben."
+    },
+    {
+      "id": "maengelmeldungen-einwilligung-pruefen",
+      "purpose": "Leert die E-Mail in maengelmeldungen, wenn „Ich bin einverstanden, dass meine E-Mail-Adresse zur Rückmeldung gespeichert wird (nötig, wenn du eine E-Mail angibst)“ nicht gesetzt ist (Datenschutz)"
+    },
+    {
+      "id": "meldungen-karte-filter",
+      "purpose": "Setzt bei erledigten Meldungen ein Feld, das der öffentlichen Karte signalisiert, ob die Meldung noch angezeigt werden soll. Meldungen mit Status erledigt und einem Erledigt-am-Datum, das mehr als 30 Tage zurückliegt, werden von der Karte ausgeblendet. Da dieses Werkzeug noch nicht im Plan war, wird stattdessen der Filter der öffentlichen Seite meldungen-karte direkt auf die vorhandenen Felder status und erledigt_am angewendet: Status ungleich erledigt ODER erledigt_am innerhalb der letzten 30 Tage."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Bauhof-Teams pflegen und Meldungen als Liste durchsuchen, filtern und sortieren",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Meldungen je Status oder Kategorie zählen",
+      "feature": "distribution_view"
+    },
+    {
+      "wish": "Meldungen als Tabelle exportieren",
+      "feature": "csv_json_export"
+    },
+    {
+      "wish": "Drei Mitarbeitende im Rathaus mit passenden Rechten",
+      "feature": "user_roles"
+    }
+  ],
+  "ownership": {
+    "maengelmeldungen": {
+      "bauhof_team": "intent:meldung-bearbeiten",
+      "status": "intent:meldung-abgeben",
+      "interne_notiz": "intent:meldung-abschliessen",
+      "erledigt_am": "intent:meldung-abschliessen",
+      "kategorie": "intent:meldung-abgeben",
+      "ort": "intent:meldung-abgeben",
+      "ortsbeschreibung": "intent:meldung-abgeben",
+      "beschreibung": "intent:meldung-abgeben",
+      "foto_1": "intent:meldung-abgeben",
+      "foto_2": "intent:meldung-abgeben",
+      "foto_3": "intent:meldung-abgeben",
+      "vorname": "intent:meldung-abgeben",
+      "nachname": "intent:meldung-abgeben",
+      "email": "intent:meldung-abgeben",
+      "einwilligung_email": "intent:meldung-abgeben",
+      "vorgangsnummer": "tool:vorgangsnummer-vergeben",
+      "meldedatum": "tool:vorgangsnummer-vergeben"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Neue Meldungen ohne Bearbeitung",
+      "Meldungen in Prüfung und beauftragt",
+      "Meldungen je Kategorie und Status",
+      "Meldungen ohne zugeordnetes Bauhof-Team",
+      "Gefahr für Leib und Leben zuerst"
+    ],
+    "hints": [
+      "Meldungen der Kategorie Gefahr für Leib und Leben hervorheben",
+      "Status und Bauhof-Team direkt in der Liste setzen",
+      "Die öffentliche Karte zeigt nur Kategorie, Beschreibung, Foto, Datum und Status"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
